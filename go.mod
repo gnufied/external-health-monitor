@@ -115,3 +115,9 @@ require (
 )
 
 replace github.com/container-storage-interface/spec => github.com/gnufied/spec v1.7.1-0.20260617170919-ef549d36c460
+
+replace k8s.io/client-go => /home/hekumar/redhat/kubernetes/staging/src/k8s.io/client-go
+
+replace k8s.io/api => /home/hekumar/redhat/kubernetes/staging/src/k8s.io/api
+
+replace k8s.io/apimachinery => /home/hekumar/redhat/kubernetes/staging/src/k8s.io/apimachinery
