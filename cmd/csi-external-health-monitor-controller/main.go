@@ -195,16 +195,34 @@ func main() {
 		klog.FlushAndExit(klog.ExitFlushTimeout, 1)
 	}
 
+	supportControllerListVolumeHealth, err := supportControllerListVolumeHealth(cancelationCtx, csiConn)
+	if err != nil {
+		logger.Error(err, "Failed to check whether the CSI driver supports the Controller Service ListVolumeHealth")
+		klog.FlushAndExit(klog.ExitFlushTimeout, 1)
+	}
+
+	supportControllerGetVolumeHealth, err := supportControllerGetVolumeHealth(cancelationCtx, csiConn)
+	if err != nil {
+		logger.Error(err, "Failed to check whether the CSI driver supports the Controller Service GetVolumeHealth")
+		klog.FlushAndExit(klog.ExitFlushTimeout, 1)
+	}
+
 	if (!supportControllerListVolumes && !supportControllerGetVolume) || !supportControllerVolumeCondition {
 		logger.V(2).Info("CSI driver does not support Controller ListVolumes and GetVolume service or does not implement VolumeCondition, exiting")
 		klog.FlushAndExit(klog.ExitFlushTimeout, 1)
 	}
+
+	_ = supportControllerListVolumeHealth
+	_ = supportControllerGetVolumeHealth
 
 	option := monitorcontroller.PVMonitorOptions{
 		DriverName:        storageDriver,
 		ContextTimeout:    *timeout,
 		EnableNodeWatcher: *enableNodeWatcher,
 		SupportListVolume: supportControllerListVolumes,
+
+		SupportsListVolumeHealth: supportControllerListVolumeHealth,
+		SupportsGetVolumeHealth:  supportControllerGetVolumeHealth,
 
 		ListVolumesInterval:      *listVolumesInterval,
 		PVWorkerExecuteInterval:  *monitorInterval,
@@ -335,6 +353,24 @@ func supportControllerVolumeCondition(ctx context.Context, csiConn *grpc.ClientC
 	}
 
 	return false, nil
+}
+
+func supportControllerListVolumeHealth(ctx context.Context, csiConn *grpc.ClientConn) (bool, error) {
+	caps, err := rpc.GetControllerCapabilities(ctx, csiConn)
+	if err != nil {
+		return false, fmt.Errorf("failed to get controller capabilities: %v", err)
+	}
+
+	return caps[csi.ControllerServiceCapability_RPC_LIST_VOLUME_HEALTH], nil
+}
+
+func supportControllerGetVolumeHealth(ctx context.Context, csiConn *grpc.ClientConn) (bool, error) {
+	caps, err := rpc.GetControllerCapabilities(ctx, csiConn)
+	if err != nil {
+		return false, fmt.Errorf("failed to get controller capabilities: %v", err)
+	}
+
+	return caps[csi.ControllerServiceCapability_RPC_GET_VOLUME_HEALTH], nil
 }
 
 // TODO: move this to csi-lib-utils

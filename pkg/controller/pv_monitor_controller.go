@@ -82,10 +82,12 @@ type PVMonitorController struct {
 
 // PVMonitorOptions configures PV monitor
 type PVMonitorOptions struct {
-	ContextTimeout    time.Duration
-	DriverName        string
-	EnableNodeWatcher bool
-	SupportListVolume bool
+	ContextTimeout           time.Duration
+	DriverName               string
+	EnableNodeWatcher        bool
+	SupportListVolume        bool
+	SupportsListVolumeHealth bool
+	SupportsGetVolumeHealth  bool
 
 	ListVolumesInterval      time.Duration
 	PVWorkerExecuteInterval  time.Duration
@@ -291,10 +293,7 @@ func (ctrl *PVMonitorController) AddPVsToQueue() error {
 			continue
 		}
 		if !ctrl.pvEnqueued[pv.Name] {
-			ctrl.Lock()
-			ctrl.pvEnqueued[pv.Name] = true
-			ctrl.pvQueue.Add(pv.Name)
-			ctrl.Unlock()
+			ctrl.pvAdded(pv)
 		}
 	}
 
