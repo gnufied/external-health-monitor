@@ -85,6 +85,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.43.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.10.0 // indirect
 	go.uber.org/automaxprocs v1.6.0 // indirect
+	go.uber.org/mock v0.6.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.uber.org/zap v1.28.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.4 // indirect
@@ -121,3 +122,5 @@ replace k8s.io/client-go => /home/hekumar/redhat/kubernetes/staging/src/k8s.io/c
 replace k8s.io/api => /home/hekumar/redhat/kubernetes/staging/src/k8s.io/api
 
 replace k8s.io/apimachinery => /home/hekumar/redhat/kubernetes/staging/src/k8s.io/apimachinery
+
+replace github.com/kubernetes-csi/csi-test/v5 => github.com/gnufied/csi-test/v5 v5.0.0-20260629202014-6c89e4a8fc46
